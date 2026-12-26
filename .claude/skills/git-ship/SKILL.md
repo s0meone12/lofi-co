@@ -1,87 +1,70 @@
 ---
 name: git-ship
-description: "Ship code end to end. Creates a typed branch (feature/fix/refactor/chore/docs/test), commits, pushes, opens a PR into dev, runs pr-review, merges to dev, and promotes dev to main only when asked. Use for /git-ship, 'push this', 'raise a PR', 'merge to dev', 'release to main'."
+description: "Ship code end to end. Reviews, verifies, creates a typed branch, commits, pushes, opens a PR into dev, runs pr-review, merges to dev, and releases dev to main only when asked. Use for /git-ship, 'push this', 'raise a PR', 'merge to dev', 'release to main'."
 allowed-tools: Bash(git:*), Bash(gh:*), Read, Grep, Glob, Edit
 ---
 
 # git-ship
 
-## Branch model
-
 `main` <- `dev` <- `feature/*`, `fix/*`, `refactor/*`, `chore/*`, `docs/*`, `test/*`
 
-Never commit or push directly to `main` or `dev`.
+Normal runs stop at `dev`. Go to section "Release" only when I explicitly ask to release or merge to main.
 
-## 1. Preflight
+## 0. Preflight
 
-- Run `gh auth status`. Stop if not authenticated.
-- Confirm a remote exists (`git remote -v`), then `git fetch origin`.
-- Confirm `dev` and `main` exist on origin (`git ls-remote --heads origin dev main`). If `dev` is missing, ask before creating it from `origin/main`.
-- Scan the diff, including untracked files, for secrets (`.env` files, API keys, tokens, private keys, connection strings with passwords). **STOP** if any are found. Report file and line without printing the value.
-- Stop if there is nothing to commit and there are no unpushed commits.
+- `gh auth status` (never print tokens). If `gh` is not found on Windows, try `C:\Program Files\GitHub CLI`. Stop if not signed in.
+- `git fetch --prune origin`, `git status`, and `gh pr list` so existing branches and PRs are reused, not duplicated.
+- If `origin/dev` does not exist, explain that it should be created from `origin/main` and ask me to run `git push origin origin/main:refs/heads/dev`.
+- Stop if there is nothing to commit, push or open.
+- Never discard or stash my changes without asking.
 
-## 2. Branch
+## 1. Inspect and classify
 
-- Classify the change: feature, fix, refactor, chore, docs or test.
-- Name the branch `<type>/<kebab-summary>`, 50 characters at most.
-- Create it from `origin/dev` (`git switch -c <branch> origin/dev`), carrying the working changes over. If they conflict, stop and ask.
+Read all changes, including untracked files. Classify them; unrelated changes get separate branches and PRs.
+
+## 2. Review before committing
+
+Review with the `pr-review` checks and severity levels. Scan for secrets (`.env`, keys, tokens, private keys, connection strings) and **STOP** if found, without printing the value. Fix Critical and Major findings.
 
 ## 3. Verify
 
-- Auto-detect lint, typecheck, test and build commands (`package.json` scripts, `tsconfig.json`, Makefile and so on) and run them.
-- Make at most 2 fix attempts, then stop and report.
-- Say which checks do not exist instead of reporting them as passed.
+Run, from `package.json` and project config: `npm run lint`, `npx tsc --noEmit`, `npm test` (if a test script exists) and `npm run build`. Max 2 fix attempts, then stop and report. Say plainly when a check does not exist.
 
-## 4. Commit
+## 4. Branch and commit
 
-Before committing, review the whole change (the diff against `origin/dev`, including untracked files, and the code that calls it) using the `pr-review` checks and severity levels. Report in chat. Fix Critical and Major findings and run step 3 again, 3 rounds at most. Do not commit or push while any remain.
+- Name: `<type>/<kebab-summary>`, max 50 characters, from `origin/dev` with `--no-track`. If already on a suitable feature branch, keep it.
+- Stage specific files, never `git add -A` or `git add .`.
+- Conventional Commits. Never `--no-verify`.
 
-- Use Conventional Commits (`feat:`, `fix:`, `refactor:`, `chore:`, `docs:`, `test:`).
-- Stage specific files. Never blind `git add -A` or `git add .`.
-- Split unrelated changes.
-- Never use `--no-verify`.
+## 5. Push and open the PR
 
-## 5. Push
+- `git push -u origin <branch>`. Never `--force`; `--force-with-lease` only on my own feature branch, and say so.
+- If no PR exists: `gh pr create --base dev` with Summary, Changes, Type, Testing, Risks, and `Closes #n` only for a real issue.
 
-- `git push -u origin <branch>`.
-- Never `--force`. `--force-with-lease` only on my own feature branch, and say that you used it.
+## 6. Review the PR
 
-## 6. Open the PR
+- `git fetch origin dev`. If the branch conflicts with `dev`, merge `origin/dev` into it; ask if the resolution is not obvious.
+- Run `/pr-review` on the complete PR diff.
+- Fix Critical and Major findings, re-verify, commit, push and re-review. Maximum 3 rounds, then stop and report.
 
-`gh pr create --base dev --title "<conventional title>" --body "<body>"`
+## 7. Merge into dev
 
-Body sections: **Summary**, **Changes**, **Type**, **Testing**, **Risks**, and `Closes #<issue>` (omit if there is no issue; never invent a number).
+- `gh pr view --json mergeable,mergeStateStatus` and `gh pr checks <pr> --watch`. Checks can take a few seconds to appear after a push.
+- If there are **no checks**, say so and ask before merging. Never report missing checks as passed.
+- Merge only with passing checks and no blocking findings: `gh pr merge <pr> --squash --delete-branch`.
+- Never merge failing checks, never use `--admin`. If protection blocks the merge, use `--auto` if enabled and report it.
+- Confirm the PR shows as merged before deleting any local branch.
 
-Print the PR URL.
+## 8. Report
 
-## 7. Review
+Branch, commits, PR URL, review result, check results, merge status, anything waiting on me.
 
-Invoke the `pr-review` skill. If there are Critical or Major findings: fix, commit, push, re-review, 3 rounds at most. If blocking findings remain, stop and report.
+## Release (dev -> main)
 
-## 8. Merge into dev
-
-- Merge only when checks are green (`gh pr checks <pr> --watch`) and there are no blocking findings.
-- If the PR reports no checks at all, do not treat that as green: tell me and ask before merging.
-- `gh pr merge <pr> --squash --delete-branch`.
-- If branch protection blocks the merge, use `--auto` and report it. Never bypass protections (no `--admin`).
-
-## 9. Release: dev -> main
-
-Do this **only** when I explicitly say release, promote or merge to main.
-
-1. `gh pr create --base main --head dev --title "release: <YYYY-MM-DD>"`, with a body listing the merged PRs.
-2. Run `pr-review`.
-3. Wait for green checks.
-4. Ask me to confirm, unless I said automatic.
-5. `gh pr merge <pr> --merge` (not squash). Never delete `dev`.
-
-## Hard rules
-
-- No `--no-verify`.
-- No force-push to shared branches.
-- Never merge with failing checks or open Critical findings.
-- Stop and ask when risky or ambiguous.
-
-## Final report
-
-Short: branch, commits, PR URL, review result, merge status.
+1. `git fetch origin main dev`; compare `origin/main...origin/dev` and check for conflicts.
+2. Run `/pr-review` checks on the whole release diff.
+3. On an up-to-date `dev` checkout, run lint, typecheck, tests and build. Commit nothing on `dev`; fixes go through a `fix/*` PR into `dev`.
+4. `gh pr create --base main --head dev --title "release: <YYYY-MM-DD>"` with a release summary and the merged PRs.
+5. Post review findings on the PR and wait for checks.
+6. **Ask for my explicit confirmation** before merging.
+7. `gh pr merge <pr> --merge` (not squash). Never delete `dev`.
