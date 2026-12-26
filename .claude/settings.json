@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": ["Bash(git:*)", "Bash(gh:*)"],
+    "deny": [
+      "Bash(git push --force:*)",
+      "Bash(git push origin main:*)",
+      "Bash(git push origin dev:*)",
+      "Read(./node_modules/**)",
+      "Read(./dist/**)",
+      "Read(./.env*)"
+    ]
+  }
+}
