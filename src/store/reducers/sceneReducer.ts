@@ -1,6 +1,9 @@
 import { SET_SCENE } from "../types/actionType";
 
-export type Scene = 'room' | 'harbour';
+// In the order the scene button steps through them; the first one is the default
+export const SCENES = ['room', 'meadow', 'valley'] as const;
+
+export type Scene = (typeof SCENES)[number];
 
 interface SceneState {
   scene: Scene;
@@ -12,7 +15,7 @@ interface Action {
 }
 
 const INITIAL_STATE: SceneState = {
-  scene: 'room',
+  scene: SCENES[0],
 };
 
 const sceneReducer = (state: SceneState = INITIAL_STATE, action: Action): SceneState => {

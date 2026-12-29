@@ -5,6 +5,13 @@ import { changeDayNight, setScene } from '@/redux/actions';
 import DarkLightSwitch from '@/components/DarkLightSwitch/DarkLightSwitch';
 import Link from 'next/link';
 import Image from 'next/image';
+import { SCENES, type Scene } from '@/store/reducers/sceneReducer';
+
+const SCENE_NAMES: Record<Scene, string> = {
+  room: 'original room',
+  meadow: 'meadow house',
+  valley: 'wizard valley',
+};
 
 
 const Header: React.FC = () => {
@@ -16,6 +23,7 @@ const Header: React.FC = () => {
   const scene = useSelector((state) => state.sceneState.scene);
 
   const { mode } = daynight;
+  const nextScene = SCENES[(SCENES.indexOf(scene) + 1) % SCENES.length];
 
 
   useEffect(() => {
@@ -37,7 +45,7 @@ const Header: React.FC = () => {
   };
 
   const sceneHandler = () => {
-    dispatch(setScene(scene === 'room' ? 'harbour' : 'room'));
+    dispatch(setScene(nextScene));
   };
 
   useEffect(() => {
@@ -112,8 +120,7 @@ const Header: React.FC = () => {
             type="button"
             onClick={sceneHandler}
             aria-label="Switch scene"
-            aria-pressed={scene === 'harbour'}
-            title={scene === 'room' ? 'Switch to harbour attic' : 'Switch to original room'}
+            title={`Switch to ${SCENE_NAMES[nextScene]}`}
             // Positioned outside the group so the day/night switch does not shift left
             className="absolute left-full top-1/2 -translate-y-1/2 pl-5"
           >
