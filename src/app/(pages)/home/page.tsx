@@ -7,6 +7,7 @@ import { useTimer } from 'react-timer-hook';
 import YoutubeVideo from '@/components/YoutubeVideo/YoutubeVideo';
 import Header from '@/components/Header/Header';
 import ModifierBoard from '@/components/ModifierBoard/ModifierBoard';
+import BackgroundVideo from '@/components/BackgroundVideo/BackgroundVideo';
 import type { Scene } from '@/store/reducers/sceneReducer';
 
 interface RootState {
@@ -79,17 +80,7 @@ const Home: React.FC = () => {
     <>
       {/* Background videos of the chosen scene; only the current mode is visible */}
       {Object.entries(SCENE_VIDEOS[scene]).map(([videoMode, src]) => (
-        <video
-          key={src}
-          className={`${
-            combineMode === videoMode ? 'opacity-100' : 'opacity-0'
-          } object-cover absolute top-0 left-0 w-full h-full transition-opacity duration-1000`}
-          autoPlay
-          loop
-          muted
-        >
-          <source src={src} type="video/mp4" />
-        </video>
+        <BackgroundVideo key={src} src={src} active={combineMode === videoMode} />
       ))}
       <Header/>
       <RainToggleButton />

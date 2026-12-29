@@ -31,11 +31,7 @@ export const CardWrapper = ({
         <Header label={headerLabel} />
       </CardHeader>
       <CardContent>{children}</CardContent>
-        {showSocial &&  
-         <CardFooter>
-           <Social/>
-        </CardFooter>
-        }
+      {showSocial && <Social/>}
       <CardFooter>
         <BackButton label={backButtonLabel} href={backButtonHref} />
       </CardFooter>

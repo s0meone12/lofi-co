@@ -15,8 +15,8 @@ import { login } from "@/actions/login";
 import { Input } from "../ui/input";
 
 
-export const LoginForm = () => {
-  const [error, setError] = useState<string | undefined>("");
+export const LoginForm = ({ initialError }: { initialError?: string }) => {
+  const [error, setError] = useState<string | undefined>(initialError);
   const [success, setSuccess] = useState<string | undefined>("");
   const [isPending, startTransition] = useTransition();
 
@@ -34,8 +34,9 @@ export const LoginForm = () => {
 
     startTransition(() => {
       login(values).then((data) => {
-            setSuccess(data.success ?? "");
-            setError(data.error ?? "")
+            // There is no result when the action redirects
+            setSuccess(data?.success ?? "");
+            setError(data?.error ?? "")
       });
     });
 

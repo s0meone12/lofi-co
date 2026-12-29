@@ -5,10 +5,6 @@ import {
     SET_MOOD,
     SET_VOLUME,
     SET_SCENE,
-    LIST_ADD,
-    LIST_REMOVE,
-    LIST_ADD_DONE,
-    LIST_REMOVE_DONE,
   } from '@/store/types/actionType';
 import type { Scene } from '@/store/reducers/sceneReducer';
 import { Dispatch } from 'redux';
@@ -64,50 +60,6 @@ type AppActions = SetModeAction | SetRainAction | SetMoodAction | SetVolumeActio
     scene: payload,
   });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-  export const addList = (name: string) => async (dispatch: Dispatch, getState: any) => {
-    dispatch({
-      type: LIST_ADD,
-      payload: {
-        name,
-        complete: false,
-      },
-    });
-    localStorage.setItem('listItems', JSON.stringify(getState().todoItems.todoList));
-  };
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  export const removeList = (name: string) => async (dispatch: Dispatch, getState: any) => {
-    dispatch({
-      type: LIST_REMOVE,
-      payload: name,
-    });
-    localStorage.setItem('listItems', JSON.stringify(getState().todoItems.todoList));
-  };
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  export const addDone = (name: string) => async (dispatch: Dispatch, getState: any) => {
-    dispatch({
-      type: LIST_ADD_DONE,
-      payload: {
-        name,
-        complete: true,
-      },
-    });
-    localStorage.setItem('listItems', JSON.stringify(getState().todoItems.todoList));
-  };
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  export const removeDone = (name: string) => async (dispatch: Dispatch, getState: any) => {
-    dispatch({
-      type: LIST_REMOVE_DONE,
-      payload: {
-        name,
-        complete: false,
-      },
-    });
-    localStorage.setItem('listItems', JSON.stringify(getState().todoItems.todoList));
-  };
-
-
-
   export function changeDayNight(currentStatus: string) {
     let status: string;
     if (currentStatus === 'day') status = 'night';
@@ -115,16 +67,6 @@ type AppActions = SetModeAction | SetRainAction | SetMoodAction | SetVolumeActio
   
     return (dispatch: Dispatch<AppActions>) => {
       dispatch(setMode(status));
-    };
-  }
-  
-  export function changeRainStatus(currentStatus: string, value: number) {
-    let rainStatus: string;
-    if (currentStatus === 'rain') rainStatus = 'clear';
-    else if (currentStatus === 'clear') rainStatus = 'rain';
-  
-    return (dispatch: Dispatch<AppActions>) => {
-      dispatch(setRain(rainStatus, value));
     };
   }
   

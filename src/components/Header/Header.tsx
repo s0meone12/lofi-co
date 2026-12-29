@@ -29,7 +29,6 @@ const Header: React.FC = () => {
 
   const handleLogout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' });
-    localStorage.removeItem("rainState");
     window.location.reload(); // Refresh to reflect logout
   };
 
@@ -101,9 +100,7 @@ const Header: React.FC = () => {
 
         {/* Middle-right section */}
         <div className="absolute right-[35%] transform translate-x-1/4 flex space-x-5">
-          <div onClick={daynightHandler} className="cursor-pointer">
-            <DarkLightSwitch theme={mode} />
-          </div>
+          <DarkLightSwitch theme={mode} onToggle={daynightHandler} />
           <button onClick={toggleFullscreen} className="fullscreen-btn">
             {fullscreen ? (
               <i className="fa-solid fa-compress fa-lg text-white"></i>

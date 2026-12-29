@@ -3,12 +3,13 @@ import * as z from "zod"
 import { signIn } from "@/auth";
 import { LoginSchema } from "@/schemas"
 import { DEFAULT_LOGIN_REDIRECT } from "@/routes";
-import { AuthError } from "next-auth";
+import { AuthError, CredentialsSignin } from "next-auth";
 
-export const login = async (values: z.infer<typeof LoginSchema>) => {
+export const login = async (
+    values: z.infer<typeof LoginSchema>
+): Promise<{ error?: string; success?: string }> => {
     const validatedField = LoginSchema.safeParse(values);
 
-    console.log("validated fields are here", validatedField)
     if(!validatedField.success){
         return {error: "Invalid fields!"};
     }
@@ -22,6 +23,9 @@ export const login = async (values: z.infer<typeof LoginSchema>) => {
         redirectTo: DEFAULT_LOGIN_REDIRECT,
     })
    } catch (error) {
+        if(error instanceof CredentialsSignin && error.code === "rate_limited") {
+            return { error: "Too many attempts. Please try again later." }
+        }
         if(error instanceof AuthError) {
             switch(error.type){
                 case "CredentialsSignin":

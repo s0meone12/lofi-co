@@ -25,20 +25,24 @@ const Player: React.FC<PlayerProps> = ({ currentSongIndex, setCurrentSongIndex, 
 
   useEffect(() => {
     if (audioElement.current) {
-      if (isPlaying) {
-        audioElement.current.play();
-      } else {
-        audioElement.current.pause();
-      }
       audioElement.current.volume = volumeValue / 100;
     }
-  }, [isPlaying, volumeValue]);
+  }, [volumeValue]);
 
   useEffect(() => {
-    if (isPlaying && audioElement.current) {
-      audioElement.current.play();
+    const audio = audioElement.current;
+    if (!audio) return;
+
+    if (!isPlaying) {
+      audio.pause();
+      return;
     }
-  }, [currentSongIndex, isPlaying]);
+
+    audio.play().catch((err: DOMException) => {
+      // AbortError only means the track changed while it was still loading
+      if (err.name !== 'AbortError') setIsPlaying(false);
+    });
+  }, [currentSongIndex, songs, isPlaying]);
 
   const SkipSong = (forwards = true) => {
     setCurrentSongIndex((prevIndex) => {

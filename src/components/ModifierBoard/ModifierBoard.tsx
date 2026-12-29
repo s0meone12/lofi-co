@@ -3,10 +3,10 @@ import { useState } from 'react';
 import { useDispatch, useSelector } from '@/redux/hooks';
 import Slider from '@mui/material/Slider';
 import Stack from '@mui/material/Stack';
-import ReactAudioPlayer from 'react-audio-player';
+import AmbientSound from '../AmbientSound/AmbientSound';
 import CountDownTimer from '../CountDownTimer/CountDownTimer';
 import TodoList from '../TodoList/TodoList';
-import { changeMoodStatus, changeRainStatus, changeVolume } from '../../redux/actions';
+import { changeMoodStatus, changeVolume, setRain } from '../../redux/actions';
 
 interface ModifierBoardProps {
   seconds: number;
@@ -49,7 +49,6 @@ const ModifierBoard: React.FC<ModifierBoardProps> = ({
   const [openFocus, setOpenFocus] = useState(false);
 
   const [cityTraffic, setCityTraffic] = useState(0);
-  const [cityRain, setCityRain] = useState(rainValue);
   const [fireplace, setFireplace] = useState(0);
   const [snow, setSnow] = useState(0);
   const [summerStorm, setSummerStorm] = useState(0);
@@ -71,16 +70,26 @@ const ModifierBoard: React.FC<ModifierBoardProps> = ({
     setOpenMood(false);
   };
 
-  /*eslint-disable-next-line @typescript-eslint/no-explicit-any */
-  const handleRainSliderChange = (e: any) => {
-    const value = e.target.value;
-    if (value > 0) {
-      dispatch(changeRainStatus('clear', cityRain));
-    } else {
-      dispatch(changeRainStatus('rain', 0));
+  const handleRainSliderChange = (_: Event, value: number | number[]) => {
+    if (typeof value === 'number') {
+      dispatch(setRain(value > 0 ? 'rain' : 'clear', value));
     }
-    setCityRain(value);
   };
+
+  // City rain is not listed here: its volume lives in the store
+  const sounds = [
+    { label: 'City traffic', value: cityTraffic, setValue: setCityTraffic, src: '/assets/musics/city_traffic.mp3' },
+    { label: 'Fireplace', value: fireplace, setValue: setFireplace, src: '/assets/musics/fireplace.mp3' },
+    { label: 'Snow', value: snow, setValue: setSnow, src: '/assets/musics/snow.mp3' },
+    { label: 'Summer Storm', value: summerStorm, setValue: setSummerStorm, src: '/assets/musics/summer_storm.mp3' },
+    { label: 'Fan', value: fan, setValue: setFan, src: '/assets/musics/fan.mp3' },
+    { label: 'Forest Night', value: forestNight, setValue: setForestNight, src: '/assets/musics/forest_night.mp3' },
+    { label: 'Wave', value: wave, setValue: setWave, src: '/assets/musics/waves.mp3' },
+    { label: 'Wind', value: wind, setValue: setWind, src: '/assets/musics/wind.mp3' },
+    { label: 'People', value: people, setValue: setPeople, src: '/assets/musics/people_talk_inside.mp3' },
+    { label: 'River', value: river, setValue: setRiver, src: '/assets/musics/river.mp3' },
+    { label: 'Rain Forest', value: rainForest, setValue: setRainForest, src: '/assets/musics/rain_forest.mp3' },
+  ];
 
   const handleMoodChange = (e: React.MouseEvent<HTMLDivElement>) => {
     dispatch(changeMoodStatus(e.currentTarget.id));
@@ -94,31 +103,11 @@ const ModifierBoard: React.FC<ModifierBoardProps> = ({
 
   return (
     <div className="relative">
-      {!openMood && (
-        <div>
-          <ReactAudioPlayer
-            preload="auto"
-            autoPlay
-            src="./assets/musics/city_traffic.mp3"
-            loop
-            volume={cityTraffic / 100}
-          />
-          <ReactAudioPlayer
-            preload="auto"
-            autoPlay
-            src="./assets/musics/fireplace.mp3"
-            loop
-            volume={fireplace / 100}
-          />
-          <ReactAudioPlayer
-            preload="auto"
-            autoPlay
-            src="./assets/musics/rain_city.mp3"
-            loop
-            volume={rainValue / 100}
-          />
-        </div>
-      )}
+      {/* Players stay mounted so sounds keep going when the panel is closed */}
+      <AmbientSound src="/assets/musics/rain_city.mp3" volume={rainValue} />
+      {sounds.map(({ label, value, src }) => (
+        <AmbientSound key={label} src={src} volume={value} />
+      ))}
 
       <div
         className={`fixed z-50 top-[45%] right-0 transform -translate-y-1/2 bg-black bg-opacity-80 text-gray-300 rounded-full flex flex-col items-center justify-around w-[60px] mr-[20px] ${openMood ? 'rounded-r-full' : 'rounded-full'}`}
@@ -185,13 +174,6 @@ const ModifierBoard: React.FC<ModifierBoardProps> = ({
                   <span className='text-[#4e5054]'>
                     City rain
                     </span>
-                  <ReactAudioPlayer
-                      preload="auto"
-                      autoPlay
-                      src='./assets/musics/rain_city.mp3'
-                      loop
-                      volume={rainValue / 100}
-                    />
                   <Slider
                     value={rainValue}
                     onChange={handleRainSliderChange}
@@ -206,35 +188,14 @@ const ModifierBoard: React.FC<ModifierBoardProps> = ({
                     }}
                   />
                 </div>
-              {[ 
-                { label: 'City traffic', value: cityTraffic, setValue: setCityTraffic, src: './assets/musics/city_traffic.mp3' },
-                // { label: 'City rain', value : cityRain, setValue: setCityRain, src:  './assets/musics/rain_city.mp3'},
-                { label: 'Fireplace', value: fireplace, setValue: setFireplace, src: './assets/musics/fireplace.mp3' },
-                { label: 'Snow', value: snow, setValue: setSnow, src: './assets/musics/snow.mp3' },
-                { label: 'Summer Storm', value: summerStorm, setValue: setSummerStorm, src: './assets/musics/summer_storm.mp3' },
-                { label: 'Fan', value: fan, setValue: setFan, src: './assets/musics/fan.mp3' },
-                { label: 'Forest Night', value: forestNight, setValue: setForestNight, src: './assets/musics/forest_night.mp3' },
-                { label: 'Wave', value: wave, setValue: setWave, src: './assets/musics/waves.mp3' },
-                { label: 'Wind', value: wind, setValue: setWind, src: './assets/musics/wind.mp3' },
-                { label: 'People', value: people, setValue: setPeople, src: './assets/musics/people_talk_inside.mp3' },
-                { label: 'River', value: river, setValue: setRiver, src: './assets/musics/river.mp3' },
-                { label: 'Rain Forest', value: rainForest, setValue: setRainForest, src: './assets/musics/rain_forest.mp3' },
-              ].map(({ label, value, src, setValue }) => (
+              {sounds.map(({ label, value, setValue }) => (
                 <div key={label} className="flex justify-between items-center mb-3">
                   <span className='text-[#4e5054]'>
                     {label}
                     </span>
-                  <ReactAudioPlayer
-                      preload="auto"
-                      autoPlay
-                      src={src}
-                      loop
-                      volume={value / 100}
-                    />
                   <Slider
                     value={value}
-                    /*eslint-disable-next-line @typescript-eslint/no-explicit-any */
-                    onChange={(e: any) => setValue(e.target.value)}
+                    onChange={(_, newValue) => setValue(newValue as number)}
                     className="w-2/3"
                     sx={{
                       height: 10,

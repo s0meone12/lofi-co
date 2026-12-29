@@ -14,6 +14,20 @@ interface Todo {
   completed: boolean;
 }
 
+// Stored data may be missing, malformed or blocked by the browser
+const loadTodos = (): Todo[] => {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem("todos") ?? "[]");
+    if (!Array.isArray(saved)) return [];
+    return saved.filter(
+      (todo): todo is Todo =>
+        typeof todo?.id === "string" && typeof todo?.text === "string"
+    );
+  } catch {
+    return [];
+  }
+};
+
 const TodoItem = ({ 
   todo, 
   onToggle, 
@@ -58,10 +72,7 @@ export default function Home() {
 
   useEffect(() => {
     setIsClient(true);
-    const saved = localStorage.getItem("todos");
-    if (saved) {
-      setTodos(JSON.parse(saved));
-    }
+    setTodos(loadTodos());
   }, []);
 
   useEffect(() => {

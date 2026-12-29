@@ -15,7 +15,7 @@ export default function LandingPage() {
           className="h-screen relative bg-cover bg-center animate-scale-up"
           style={{
             backgroundImage:
-            "url('/assets/video/landingPage.png')",
+            "url('/assets/video/landingPage.webp')",
           }}
           >
           <div className="container mx-auto px-4 h-full flex items-center relative z-20">
@@ -56,22 +56,22 @@ export default function LandingPage() {
             <div className="animate-scale-up animate-delay-200">
               <FeatureCard
                 icon={<BookOpen className="w-8 h-8" />}
-                title="Study Timer"
-                description="Built-in pomodoro timer to optimize your study sessions"
+                title="Focus Timer"
+                description="Built-in countdown timer to structure your study sessions"
                 />
             </div>
             <div className="animate-scale-up animate-delay-400">
               <FeatureCard
                 icon={<Brain className="w-8 h-8" />}
                 title="Focus Enhancement"
-                description="Music scientifically proven to improve concentration"
+                description="Calm, steady beats to help you concentrate"
                 />
             </div>
             <div className="animate-scale-up animate-delay-600">
               <FeatureCard
                 icon={<Moon className="w-8 h-8" />}
                 title="Ambient Sounds"
-                description="Mix in rain, peoples, coffee shop, or nature sounds"
+                description="Mix in rain, people talking, city traffic or nature sounds"
                 />
             </div>
           </div>
@@ -85,8 +85,8 @@ export default function LandingPage() {
             Ready to Enhance Your Focus?
           </h2>
           <p className="text-lg mb-8 max-w-2xl mx-auto animate-slide-down animate-delay-200">
-            Join thousands of students and professionals who use Lofi.co to boost their
-            productivity and create the perfect study atmosphere.
+            Use Lofi.co to boost your productivity and create the perfect study
+            atmosphere.
           </p>
           <Button
             size="lg"

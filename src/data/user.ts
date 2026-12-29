@@ -1,25 +1,17 @@
 import { db } from "@/lib/db";
 
+// Database errors are left to the caller, so an outage is not reported as a missing user
 export const getUserByEmail = async (email: string) => {
-    try {
-        const user = await db.user.findUnique({
-            where: {email}
-        })
-        return user;
+    const normalized = email.trim().toLowerCase();
 
-    } catch  {
-        return null;
-    }
-}
+    const user = await db.user.findUnique({
+        where: {email: normalized}
+    })
+    if(user) return user;
 
-export const getUserById = async (id: string) => {
-    try {
-        const user = await db.user.findUnique({
-            where: {id}
-        })
-        return user;
-        
-    } catch  {
-        return null;
-    }
+    // Accounts created before emails were lowercased may be stored in mixed case
+    const [match] = await db.$queryRaw<{id: string}[]>`
+        SELECT id FROM users WHERE lower(email) = ${normalized} LIMIT 1
+    `;
+    return match ? db.user.findUnique({where: {id: match.id}}) : null;
 }

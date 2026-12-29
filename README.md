@@ -24,9 +24,17 @@ On your terminal or cmd, type: `git clone git@github.com:s0meone12/lofi-co.git`
 
 . On your command line, navigate to root folder and install: `npm install`
 
-### 3. Deploy the application
+### 3. Configure the environment
 
-. Deploy the app on web-browsers: `npm run dev`
+Copy `.env.example` to `.env` and fill in the values. Then create the database tables:
+
+`npx prisma db push`
+
+### 4. Run the application
+
+. Start the dev server: `npm run dev`
+
+. Run the tests: `npm test`
 
 ### Technology use in the application
 
