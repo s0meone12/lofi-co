@@ -4,11 +4,13 @@ import {
     SET_RAIN,
     SET_MOOD,
     SET_VOLUME,
+    SET_SCENE,
     LIST_ADD,
     LIST_REMOVE,
     LIST_ADD_DONE,
     LIST_REMOVE_DONE,
   } from '@/store/types/actionType';
+import type { Scene } from '@/store/reducers/sceneReducer';
 import { Dispatch } from 'redux';
 
 type AppActions = SetModeAction | SetRainAction | SetMoodAction | SetVolumeAction;
@@ -55,6 +57,11 @@ type AppActions = SetModeAction | SetRainAction | SetMoodAction | SetVolumeActio
   export const setVolume = (payload: number): SetVolumeAction => ({
     type: SET_VOLUME,
     volumeValue: payload,
+  });
+
+  export const setScene = (payload: Scene) => ({
+    type: SET_SCENE,
+    scene: payload,
   });
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

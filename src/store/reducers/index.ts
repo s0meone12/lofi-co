@@ -4,6 +4,7 @@ import modeReducer from "./modeReducer";
 import rainReducer from "./rainReducer";
 import moodReducer from "./moodReducer";
 import volumeReducer from "./volumeReducer";
+import sceneReducer from "./sceneReducer";
 
 
 // Root reducer with proper typing
@@ -12,6 +13,7 @@ export const rootReducer = combineReducers({
   rainState: rainReducer,
   moodState: moodReducer,
   volumeState: volumeReducer,
+  sceneState: sceneReducer,
   todoItems: listReducer,
 });
 
@@ -35,5 +37,6 @@ export const initialState: RootState = {
   rainState: { rainMode: "clear", rainValue: 0 },
   moodState: { moodMode: "happy" },
   volumeState: { volumeValue: 50 },
+  sceneState: { scene: "room" },
   todoItems: { todoList: [], repeat: false},
 };
