@@ -6,6 +6,8 @@ import Stack from '@mui/material/Stack';
 import AmbientSound from '../AmbientSound/AmbientSound';
 import CountDownTimer from '../CountDownTimer/CountDownTimer';
 import TodoList from '../TodoList/TodoList';
+import Pomodoro from '../Pomodoro/Pomodoro';
+import { usePomodoro } from '@/hooks/usePomodoro';
 import { changeMoodStatus, changeVolume, setRain } from '../../redux/actions';
 
 interface ModifierBoardProps {
@@ -47,6 +49,10 @@ const ModifierBoard: React.FC<ModifierBoardProps> = ({
 
   const [openMood, setOpenMood] = useState(false);
   const [openFocus, setOpenFocus] = useState(false);
+
+  // Held here rather than in the panel so it keeps running when the panel is closed.
+  const pomodoro = usePomodoro();
+  const [focusView, setFocusView] = useState<'timer' | 'pomodoro'>('pomodoro');
 
   const [cityTraffic, setCityTraffic] = useState(0);
   const [fireplace, setFireplace] = useState(0);
@@ -221,7 +227,23 @@ const ModifierBoard: React.FC<ModifierBoardProps> = ({
 
         {openFocus && (
           <div className="absolute right-full top-0 bg-black bg-opacity-80 text-white w-96 h-[450px] rounded-xl p-6">
-            <h4 className="text-lg font-semibold">Focus Mode</h4>
+            <div className="flex items-center justify-between">
+              <h4 className="text-lg font-semibold">Focus Mode</h4>
+              <div className="flex space-x-1 text-xs">
+                {(['pomodoro', 'timer'] as const).map((view) => (
+                  <button
+                    key={view}
+                    onClick={() => setFocusView(view)}
+                    className={`px-2 py-1 rounded capitalize ${focusView === view ? 'bg-gray-700 text-white' : 'text-gray-400 hover:text-white'}`}
+                  >
+                    {view}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {focusView === 'pomodoro' ? (
+              <Pomodoro {...pomodoro} />
+            ) : (
             <CountDownTimer
               seconds={seconds}
               minutes={minutes}
@@ -234,6 +256,7 @@ const ModifierBoard: React.FC<ModifierBoardProps> = ({
               setTimerStart={setTimerStart}
               timerStart={timerStart}
             />
+            )}
             <h4 className="pt-2 text-lg font-semibold ">To-do List</h4>
             <TodoList />
           </div>
