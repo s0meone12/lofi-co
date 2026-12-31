@@ -16,8 +16,14 @@ const SCENE_NAMES: Record<Scene, string> = {
 };
 
 
-const Header: React.FC = () => {
+interface HeaderProps {
+  /** While a session runs, breaks included, links that would leave it are hidden */
+  inSession?: boolean;
+}
+
+const Header: React.FC<HeaderProps> = ({ inSession = false }) => {
   const [fullscreen, setFullscreen] = useState(false);
+  const [canFullscreen, setCanFullscreen] = useState(true);
   const [session, setSession] = useState(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const daynight = useSelector((state: any) => state.modeState);
@@ -51,6 +57,8 @@ const Header: React.FC = () => {
   };
 
   useEffect(() => {
+    setCanFullscreen(document.fullscreenEnabled); // false on iPhone
+    setFullscreen(!!document.fullscreenElement);
     const handleFullscreenChange = () => {
       setFullscreen(!!document.fullscreenElement);
     };
@@ -74,75 +82,78 @@ const Header: React.FC = () => {
   };
   
 
+  const logo = (
+    <Image
+      src="/assets/icons/lofi-logo.gif"
+      unoptimized
+      alt="Lofi Logo"
+      width={150}
+      height={150}
+      priority
+      className="h-auto w-[72px] sm:w-24 lg:w-[150px]"
+    />
+  );
+  const linkClass = 'flex items-center p-2 text-white underline-offset-8 hover:underline';
+
   return (
-    <nav className="absolute left-0 w-full z-10 flex items-center">
-      <Link href="/">
-        <Image
-          src="/assets/icons/lofi-logo.gif"
-          unoptimized
-          alt="Lofi Logo"
-          width={150}
-          height={150}
-          className="max-w-[150px] max-h-[150px]"
-        />
-      </Link> 
-      <div className="flex justify-center w-full relative">
-        {/* Middle-left section */}
-        <div className="absolute left-[22%] transform-translate-x-1/4 flex space-x-10">
-          <Link href="/about" className="flex items-center text-white">
+    <nav className="absolute inset-x-0 top-0 z-30 flex items-center justify-between gap-1 px-2 sm:px-4">
+      {inSession ? <span>{logo}</span> : <Link href="/">{logo}</Link>}
+
+      {!inSession && (
+        <div className="flex items-center gap-0 sm:gap-6">
+          <Link href="/about" className={linkClass} aria-label="How it works">
             <i className="fas fa-info"></i>
-            <span className="ml-2 text-sm tracking-wide relative after:content-[''] after:block after:h-[2px] after:bg-white after:absolute after:bottom-[-6px] after:left-0 after:right-0 after:opacity-0 after:scale-x-0 after:origin-left after:transition-transform after:duration-250 after:ease-&lsqb;cubic-bezier(0.25,0.46,0.45,0.94)&rsqb; hover:after:opacity-100 hover:after:scale-x-100">
-              How it works
-            </span>
+            <span className="hidden text-sm tracking-wide sm:ml-2 sm:inline">How it works</span>
           </Link>
           <a
             href="https://github.com/s0meone12/lofi-co"
             target="_blank"
             rel="noreferrer"
-            className="flex items-center text-white"
+            className={linkClass}
+            aria-label="GitHub"
           >
             <i className="fab fa-github"></i>
-            <span className="ml-2 text-sm tracking-wide relative after:content-[''] after:block after:h-[2px] after:bg-white after:absolute after:bottom-[-6px] after:left-0 after:right-0 after:opacity-0 after:scale-x-0 after:origin-left after:transition-transform after:duration-250 after:ease-&lsqb;cubic-bezier(0.25,0.46,0.45,0.94)&rsqb; hover:after:opacity-100 hover:after:scale-x-100">
-              GitHub
-            </span>
+            <span className="hidden text-sm tracking-wide sm:ml-2 sm:inline">GitHub</span>
           </a>
         </div>
-
-        {/* Middle-right section */}
-        <div className="absolute right-[35%] transform translate-x-1/4 flex space-x-5">
-          <DarkLightSwitch theme={mode} onToggle={daynightHandler} />
-          <button onClick={toggleFullscreen} className="fullscreen-btn">
-            {fullscreen ? (
-              <i className="fa-solid fa-compress fa-lg text-white"></i>
-            ) : (
-              <i className="fa-solid fa-expand fa-lg text-white"></i>
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={sceneHandler}
-            aria-label="Switch scene"
-            title={`Switch to ${SCENE_NAMES[nextScene]}`}
-            // Positioned outside the group so the day/night switch does not shift left
-            className="absolute left-full top-1/2 -translate-y-1/2 pl-5"
-          >
-            <i className="fa-solid fa-panorama fa-lg text-white"></i>
-          </button>
-        </div>
-      </div>
-
-      {session ? (
-        <button onClick={handleLogout} className="flex items-center text-white pr-20">
-          <i className="fas fa-sign-out-alt"></i>
-          <span className="ml-2 text-sm">Logout</span>
-        </button>
-      ) : (
-        <Link href="/login" className="flex items-center text-white pr-20">
-          <i className="fas fa-sign-in-alt"></i>
-          <span className="ml-2 text-sm">Login</span>
-        </Link>
       )}
 
+      <div className="flex items-center gap-1 sm:gap-4">
+        <DarkLightSwitch theme={mode} onToggle={daynightHandler} />
+        {canFullscreen && !inSession && (
+          <button type="button" onClick={toggleFullscreen} aria-label="Full screen" className="p-2">
+            <i className={`fa-solid ${fullscreen ? 'fa-compress' : 'fa-expand'} fa-lg text-white`}></i>
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={sceneHandler}
+          aria-label="Switch scene"
+          title={`Switch to ${SCENE_NAMES[nextScene]}`}
+          className="p-2"
+        >
+          <i className="fa-solid fa-panorama fa-lg text-white"></i>
+        </button>
+      </div>
+
+      {inSession ? (
+        <span />
+      ) : session ? (
+        <button
+          type="button"
+          onClick={handleLogout}
+          aria-label="Logout"
+          className="flex items-center p-2 text-white lg:mr-16"
+        >
+          <i className="fas fa-sign-out-alt"></i>
+          <span className="hidden text-sm tracking-wide sm:ml-2 sm:inline">Logout</span>
+        </button>
+      ) : (
+        <Link href="/login" className="flex items-center p-2 text-white lg:mr-16" aria-label="Login">
+          <i className="fas fa-sign-in-alt"></i>
+          <span className="hidden text-sm tracking-wide sm:ml-2 sm:inline">Login</span>
+        </Link>
+      )}
     </nav>
   );
 };

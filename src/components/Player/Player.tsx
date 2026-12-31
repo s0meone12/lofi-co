@@ -54,30 +54,30 @@ const Player: React.FC<PlayerProps> = ({ currentSongIndex, setCurrentSongIndex, 
   };
 
   return (
-    <div className="z-50 flex flex-col items-center text-white p-8 mb-12 relative ">
+    <div className="relative z-30 flex flex-col items-center text-white">
       <audio loop src={songs[currentSongIndex]?.src} ref={audioElement}></audio>
-      <div className="flex items-center space-x-10">
+      <div className="flex items-center gap-6 sm:gap-10">
         <button
-          className="skip-btn w-16 h-16 flex justify-center items-center bg-transparent rounded-full transition duration-200"
+          className="skip-btn w-12 h-12 sm:w-16 sm:h-16 flex justify-center items-center bg-transparent rounded-full transition duration-200"
           onClick={() => SkipSong(false)}
         >
-          <Image src="/assets/icons/prev.svg" alt="Previous" width={60} height={60} />
+          <Image src="/assets/icons/prev.svg" alt="Previous" width={60} height={60} className="h-9 w-9 sm:h-[60px] sm:w-[60px]" />
         </button>
         <button
-          className="play-btn w-20 h-20 flex justify-center items-center bg-transparent rounded-full transition duration-200"
+          className="play-btn w-16 h-16 sm:w-20 sm:h-20 flex justify-center items-center bg-transparent rounded-full transition duration-200"
           onClick={() => setIsPlaying(!isPlaying)}
         >
           {isPlaying ? (
-            <Image src="/assets/icons/pause.svg" alt="Pause" width={72} height={72} />
+            <Image src="/assets/icons/pause.svg" alt="Pause" width={72} height={72} className="h-12 w-12 sm:h-[72px] sm:w-[72px]" />
           ) : (
-            <Image src="/assets/icons/play.svg" alt="Play" width={72} height={72} />
+            <Image src="/assets/icons/play.svg" alt="Play" width={72} height={72} className="h-12 w-12 sm:h-[72px] sm:w-[72px]" />
           )}
         </button>
         <button
-          className="skip-btn w-16 h-16 flex justify-center items-center bg-transparent rounded-full transition duration-200"
+          className="skip-btn w-12 h-12 sm:w-16 sm:h-16 flex justify-center items-center bg-transparent rounded-full transition duration-200"
           onClick={() => SkipSong(true)}
         >
-          <Image src="/assets/icons/next.svg" alt="Next" width={60} height={60} />
+          <Image src="/assets/icons/next.svg" alt="Next" width={60} height={60} className="h-9 w-9 sm:h-[60px] sm:w-[60px]" />
         </button>
       </div>
     </div>

@@ -1,13 +1,17 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useSelector } from 'react-redux';
 import RainToggleButton from '@/components/RainToggleButton/RainToggleButton';
 import Footer from '@/components/Footer/Footer';
-import { useTimer } from 'react-timer-hook';
 import YoutubeVideo from '@/components/YoutubeVideo/YoutubeVideo';
 import Header from '@/components/Header/Header';
 import ModifierBoard from '@/components/ModifierBoard/ModifierBoard';
 import BackgroundVideo from '@/components/BackgroundVideo/BackgroundVideo';
+import FocusSetup from '@/components/FocusSetup/FocusSetup';
+import PomodoroSession from '@/components/PomodoroSession/PomodoroSession';
+import { usePomodoro, type PomodoroSettings } from '@/hooks/usePomodoro';
+import { useFocusLock } from '@/hooks/useFocusLock';
+import { unlockAudio } from '@/lib/alarm';
 import type { Scene } from '@/store/reducers/sceneReducer';
 
 interface RootState {
@@ -55,8 +59,17 @@ const SCENE_VIDEOS = {
   },
 };
 
+// Where each picture's subject sits, so narrow screens crop around it
+const SCENE_FOCUS: Record<Scene, string> = {
+  room: '55% 50%',
+  meadow: '48% 50%',
+  valley: '70% 50%',
+  village: '20% 50%',
+  journey: '42% 50%',
+};
+
 const Home: React.FC = () => {
-  const [timerStart, setTimerStart] = useState(false);
+  const [setupOpen, setSetupOpen] = useState(false);
 
   const daynight = useSelector((state: RootState) => state.modeState);
   const rain = useSelector((state: RootState) => state.rainState);
@@ -67,56 +80,86 @@ const Home: React.FC = () => {
 
   const combineMode = `${mode}-${rainMode}`;
 
-  const expiryTimestamp = new Date();
-  expiryTimestamp.setSeconds(expiryTimestamp.getSeconds() + 0);
+  const pomodoro = usePomodoro();
+  const { phase } = pomodoro;
+  const focusing = phase === 'focus';
+  const lock = useFocusLock({
+    locked: focusing,
+    inSession: phase !== 'idle',
+    onLeave: pomodoro.pause,
+  });
 
-  const { seconds, minutes, hours, isRunning, pause, resume, restart } =
-    useTimer({
-      expiryTimestamp,
-      onExpire: () => setTimerStart(false),
-    });
+  const openSetup = useCallback(() => setSetupOpen(true), []);
+  const closeSetup = useCallback(() => setSetupOpen(false), []);
 
-  const setTimerHandler = (
-    hour: number,
-    minute: number,
-    second: number
-  ): void => {
-    const time = new Date();
-    const setupTimer =
-      Number(hour) * 3600 + Number(second) + Number(minute) * 60;
-    time.setSeconds(time.getSeconds() + setupTimer);
-    restart(time);
+  // These run from clicks, which is what lets the browser play sound and go full screen
+  const startSession = (settings: PomodoroSettings) => {
+    unlockAudio();
+    setSetupOpen(false);
+    pomodoro.start(settings);
+    lock.enter();
   };
 
-  const handleRestart = () => {
-    const newExpiryTimestamp = new Date();
-    newExpiryTimestamp.setSeconds(newExpiryTimestamp.getSeconds() + 600); // Example: Add 10 minutes
-    restart(newExpiryTimestamp, true); // Restart the timer and auto-start it
+  const resume = () => {
+    if (focusing) lock.enter();
+    pomodoro.resume();
+  };
+
+  const resumeWork = () => {
+    lock.enter();
+    pomodoro.resumeWork();
+  };
+
+  const endSession = () => {
+    pomodoro.stop();
+    lock.release();
   };
 
   return (
-    <>
+    <main className="relative h-dvh w-full overflow-hidden">
       {/* Background videos of the chosen scene; only the current mode is visible */}
       {Object.entries(SCENE_VIDEOS[scene]).map(([videoMode, src]) => (
-        <BackgroundVideo key={src} src={src} active={combineMode === videoMode} />
+        <BackgroundVideo
+          key={src}
+          src={src}
+          active={combineMode === videoMode}
+          position={SCENE_FOCUS[scene]}
+        />
       ))}
-      <Header/>
+      <Header inSession={phase !== 'idle'} />
       <RainToggleButton />
-      <ModifierBoard
-        seconds={seconds}
-        minutes={minutes}
-        hours={hours}
-        isRunning={isRunning}
-        pause={pause}
-        resume={resume}
-        restart={handleRestart}
-        setTimerHandler={setTimerHandler}
-        setTimerStart={setTimerStart}
-        timerStart={timerStart}
-      />
+      <ModifierBoard inSession={phase !== 'idle'} onOpenFocus={openSetup} />
+
+      {phase === 'idle' ? (
+        <button
+          type="button"
+          onClick={openSetup}
+          className="absolute bottom-32 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/70 px-6 py-3 text-white shadow-lg backdrop-blur transition-colors hover:bg-orange-500"
+        >
+          <i className="fas fa-bullseye mr-2"></i>
+          Focus mode
+        </button>
+      ) : (
+        <PomodoroSession
+          phase={phase}
+          secondsLeft={pomodoro.secondsLeft}
+          paused={pomodoro.paused}
+          round={pomodoro.round}
+          rounds={pomodoro.rounds}
+          longBreak={pomodoro.longBreak}
+          away={lock.away}
+          onPause={pomodoro.pause}
+          onResume={resume}
+          onStartBreak={pomodoro.startBreak}
+          onResumeWork={resumeWork}
+          onEnd={endSession}
+        />
+      )}
+      {setupOpen && <FocusSetup onStart={startSession} onClose={closeSetup} />}
+
       <YoutubeVideo />
-      <Footer/>
-    </>
+      <Footer />
+    </main>
   );
 };
 
