@@ -58,7 +58,8 @@ const TodoItem = ({
       variant="ghost"
       size="icon"
       onClick={() => onDelete(todo.id)}
-      className="opacity-0 group-hover:opacity-100 transition-opacity h-6 w-6"
+      // no hover on touch screens, so the button stays visible there
+      className="h-6 w-6 transition-opacity sm:opacity-0 sm:group-hover:opacity-100"
     >
       <Trash2 className="h-3 w-3 text-destructive" />
     </Button>
@@ -115,8 +116,8 @@ export default function Home() {
 
   if (!isClient) {
     return (
-      <div className="min-h-screen flex items-center justify-center pt-4">
-        <Card className="w-96 rounded-2xl shadow-lg">
+      <div className="flex items-center justify-center pt-2">
+        <Card className="w-full max-w-80 rounded-2xl shadow-lg">
           <CardContent>
             <div className="animate-pulse">
               <div className="h-7 bg-muted rounded-md mb-3"></div>
@@ -132,7 +133,7 @@ export default function Home() {
 
   return (
     <div className="flex items-center justify-center pt-2">
-      <Card className="w-80 rounded-2xl shadow-lg">
+      <Card className="w-full max-w-80 rounded-2xl shadow-lg">
         <CardContent className="pt-6">
           <form onSubmit={addTodo} className="flex gap-2 mb-3">
             <Input

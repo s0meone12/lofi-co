@@ -29,13 +29,11 @@ const Footer: React.FC = () => {
   const songIndex = currentSongIndex < songs.length ? currentSongIndex : 0;
 
   return (
-    <div className="absolute bottom-0 pt-10 w-full h-40 max-h-32 flex items-center px-6 overflow-hidden">
-      <div className="author flex items-center">
-        <div className='pb-12'>
-          <span className="text-white">Song name: {songs[songIndex].name}</span>
-        </div>
-      </div>
-      <div className="controller flex items-center absolute left-1/2 transform -translate-x-1/2">
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-1 px-4 pb-2 sm:pb-5">
+      <span className="max-w-full truncate text-sm text-white sm:absolute sm:bottom-10 sm:left-6 sm:max-w-[30%] sm:text-base">
+        Song name: {songs[songIndex].name}
+      </span>
+      <div className="controller pointer-events-auto flex items-center">
         <Player
           currentSongIndex={songIndex}
           setCurrentSongIndex={setCurrentSongIndex}

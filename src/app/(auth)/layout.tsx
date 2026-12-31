@@ -2,7 +2,7 @@ import React from 'react'
 
 const AuthLayout = ({children}: {children: React.ReactNode}) => {
     return ( 
-        <div className="h-screen flex items-center justify-center">
+        <div className="flex min-h-dvh items-center justify-center px-4 py-6">
             {children}
         </div>
      );

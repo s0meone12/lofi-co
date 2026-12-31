@@ -4,37 +4,20 @@ import { useDispatch, useSelector } from '@/redux/hooks';
 import Slider from '@mui/material/Slider';
 import Stack from '@mui/material/Stack';
 import AmbientSound from '../AmbientSound/AmbientSound';
-import CountDownTimer from '../CountDownTimer/CountDownTimer';
 import TodoList from '../TodoList/TodoList';
-import Pomodoro from '../Pomodoro/Pomodoro';
-import { usePomodoro } from '@/hooks/usePomodoro';
 import { changeMoodStatus, changeVolume, setRain } from '../../redux/actions';
 
 interface ModifierBoardProps {
-  seconds: number;
-  minutes: number;
-  hours: number;
-  isRunning: boolean;
-  pause: () => void;
-  resume: () => void;
-  restart: () => void;
-  setTimerHandler: (hours: number, minutes: number, seconds: number) => void;
-  setTimerStart: (start: boolean) => void;
-  timerStart: boolean;
+  /** A Pomodoro session is running */
+  inSession: boolean;
+  onOpenFocus: () => void;
 }
 
-const ModifierBoard: React.FC<ModifierBoardProps> = ({
-  seconds,
-  minutes,
-  hours,
-  isRunning,
-  pause,
-  resume,
-  restart,
-  setTimerHandler,
-  setTimerStart,
-  timerStart,
-}) => {
+// A sheet along the bottom on phones, a card beside the buttons on larger screens
+const PANEL =
+  'fixed inset-x-2 bottom-2 max-h-[60dvh] overflow-y-auto rounded-xl bg-black/90 p-5 text-white sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-full sm:top-0 sm:max-h-[min(calc(55dvh+60px),calc(100dvh-9.5rem))] sm:w-96 sm:p-6 md:h-[450px]';
+
+const ModifierBoard: React.FC<ModifierBoardProps> = ({ inSession, onOpenFocus }) => {
   const dispatch = useDispatch();
   /*eslint-disable-next-line @typescript-eslint/no-explicit-any */
   const moodState = useSelector((state: any) => state.moodState);
@@ -49,10 +32,6 @@ const ModifierBoard: React.FC<ModifierBoardProps> = ({
 
   const [openMood, setOpenMood] = useState(false);
   const [openFocus, setOpenFocus] = useState(false);
-
-  // Held here rather than in the panel so it keeps running when the panel is closed.
-  const pomodoro = usePomodoro();
-  const [focusView, setFocusView] = useState<'timer' | 'pomodoro'>('pomodoro');
 
   const [cityTraffic, setCityTraffic] = useState(0);
   const [fireplace, setFireplace] = useState(0);
@@ -75,6 +54,17 @@ const ModifierBoard: React.FC<ModifierBoardProps> = ({
     setOpenFocus(!openFocus);
     setOpenMood(false);
   };
+
+  const closeButton = (onClick: () => void) => (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label="Close panel"
+      className="absolute right-3 top-3 p-2 text-white/70 hover:text-white"
+    >
+      <i className="fas fa-times"></i>
+    </button>
+  );
 
   const handleRainSliderChange = (_: Event, value: number | number[]) => {
     if (typeof value === 'number') {
@@ -115,18 +105,19 @@ const ModifierBoard: React.FC<ModifierBoardProps> = ({
         <AmbientSound key={label} src={src} volume={value} />
       ))}
 
-      <div
-        className={`fixed z-50 top-[45%] right-0 transform -translate-y-1/2 bg-black bg-opacity-80 text-gray-300 rounded-full flex flex-col items-center justify-around w-[60px] mr-[20px] ${openMood ? 'rounded-r-full' : 'rounded-full'}`}
-      >
-        <div
-          className={`p-4 cursor-pointer ${openMood ? 'text-yellow-500' : ''}`}
+      <div className="fixed right-2 top-36 z-50 flex w-12 flex-col items-center rounded-full bg-black/80 text-gray-300 sm:right-5 sm:top-[max(8.5rem,calc(45%-70px))] sm:w-[60px]">
+        <button
+          type="button"
+          aria-label="Mood and sounds"
+          className={`p-3 text-xl sm:p-4 sm:text-3xl ${openMood ? 'text-yellow-500' : ''}`}
           onClick={toggleMood}
         >
-          <i className="fas fa-sliders-h fa-2x"></i>
-        </div>
+          <i className="fas fa-sliders-h"></i>
+        </button>
 
         {openMood && (
-          <div className="absolute right-full top-0 bg-black bg-opacity-80 text-white w-96 h-[450px] rounded-xl p-6 overflow-hidden">
+          <div className={PANEL}>
+            {closeButton(toggleMood)}
             <h4 className="text-lg font-semibold">Mood</h4>
             <div className="flex mt-4">
               {['sleep', 'jazzy', 'chill', 'fantasy'].map((mood) => (
@@ -220,44 +211,34 @@ const ModifierBoard: React.FC<ModifierBoardProps> = ({
           </div>
         )}
 
-        <div
-          className={`p-4 cursor-pointer ${openFocus ? 'text-yellow-500' : ''}`}
+        <button
+          type="button"
+          aria-label="Focus and to-do list"
+          className={`p-3 text-xl sm:p-4 sm:text-3xl ${openFocus ? 'text-yellow-500' : ''}`}
           onClick={toggleFocus}
         >
-          <i className="fas fa-book-reader fa-2x"></i>
-        </div>
+          <i className="fas fa-book-reader"></i>
+        </button>
 
         {openFocus && (
-          <div className="absolute right-full top-0 bg-black bg-opacity-80 text-white w-96 h-[450px] rounded-xl p-6">
-            <div className="flex items-center justify-between">
-              <h4 className="text-lg font-semibold">Focus Mode</h4>
-              <div className="flex space-x-1 text-xs">
-                {(['pomodoro', 'timer'] as const).map((view) => (
-                  <button
-                    key={view}
-                    onClick={() => setFocusView(view)}
-                    className={`px-2 py-1 rounded capitalize ${focusView === view ? 'bg-gray-700 text-white' : 'text-gray-400 hover:text-white'}`}
-                  >
-                    {view}
-                  </button>
-                ))}
-              </div>
-            </div>
-            {focusView === 'pomodoro' ? (
-              <Pomodoro {...pomodoro} />
+          <div className={PANEL}>
+            {closeButton(toggleFocus)}
+            <h4 className="text-lg font-semibold">Focus Mode</h4>
+            {inSession ? (
+              <p className="py-3 text-sm text-white/70">
+                Your Pomodoro is running. Use the buttons under the timer to pause or end it.
+              </p>
             ) : (
-            <CountDownTimer
-              seconds={seconds}
-              minutes={minutes}
-              hours={hours}
-              isRunning={isRunning}
-              pause={pause}
-              resume={resume}
-              restart={restart}
-              setTimerHandler={setTimerHandler}
-              setTimerStart={setTimerStart}
-              timerStart={timerStart}
-            />
+              <button
+                type="button"
+                className="my-3 w-full rounded-lg bg-orange-500 py-2.5 font-semibold hover:bg-orange-600"
+                onClick={() => {
+                  setOpenFocus(false);
+                  onOpenFocus();
+                }}
+              >
+                Set up Pomodoro
+              </button>
             )}
             <h4 className="pt-2 text-lg font-semibold ">To-do List</h4>
             <TodoList />

@@ -18,7 +18,7 @@ const YoutubeVideo: React.FC = () => {
   };
 
   return (
-    <div className="fixed bottom-1/2 left-4 z-50">
+    <div className="fixed left-3 right-16 top-20 z-40 sm:left-4 sm:right-auto lg:bottom-1/2 lg:top-auto">
       {submitted ? (
         <div className="flex flex-col items-start">
           <ReactPlayer

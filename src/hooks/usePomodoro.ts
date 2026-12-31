@@ -1,142 +1,116 @@
 'use client';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { chime, startAlarm } from '@/lib/alarm';
 
-export type PomodoroPhase = 'focus' | 'shortBreak' | 'longBreak';
-
-export const PHASE_SECONDS: Record<PomodoroPhase, number> = {
-  focus: 25 * 60,
-  shortBreak: 5 * 60,
-  longBreak: 15 * 60,
-};
-
-export const PHASE_LABELS: Record<PomodoroPhase, string> = {
-  focus: 'Focus',
-  shortBreak: 'Short break',
-  longBreak: 'Long break',
-};
-
-export const SESSIONS_PER_LONG_BREAK = 4;
-
-interface PomodoroState {
-  phase: PomodoroPhase;
-  completed: number; // finished focus sessions
-  remaining: number; // seconds
-  endsAt: number | null; // timestamp in ms while running, otherwise null
+/** Lengths are in minutes; a long break follows every `rounds` focus sessions */
+export interface PomodoroSettings {
+  focus: number;
+  shortBreak: number;
+  longBreak: number;
+  rounds: number;
 }
 
-const INITIAL_STATE: PomodoroState = {
-  phase: 'focus',
-  completed: 0,
-  remaining: PHASE_SECONDS.focus,
-  endsAt: null,
-};
+export type Phase = 'idle' | 'focus' | 'break' | 'breakOver';
 
-// The next phase is loaded but not started.
-const nextPhase = (state: PomodoroState, finished: boolean): PomodoroState => {
-  const completed =
-    finished && state.phase === 'focus' ? state.completed + 1 : state.completed;
+interface Session {
+  phase: Phase;
+  round: number;
+  /** When the running countdown ends. Null while paused or not counting. */
+  endsAt: number | null;
+  /** Milliseconds left at the moment it was last paused */
+  left: number;
+}
 
-  let phase: PomodoroPhase = 'focus';
-  if (state.phase === 'focus') {
-    const longBreakDue =
-      completed > 0 && completed % SESSIONS_PER_LONG_BREAK === 0;
-    phase = longBreakDue ? 'longBreak' : 'shortBreak';
-  }
+const IDLE: Session = { phase: 'idle', round: 1, endsAt: null, left: 0 };
+const MINUTE = 60_000;
 
-  return { phase, completed, remaining: PHASE_SECONDS[phase], endsAt: null };
-};
+export const DEFAULT_SETTINGS: PomodoroSettings = { focus: 25, shortBreak: 5, longBreak: 15, rounds: 4 };
 
-// Three short beeps, generated in the browser so no audio file is needed.
-const playAlarm = (context: AudioContext) => {
-  [0, 0.4, 0.8].forEach((offset) => {
-    const start = context.currentTime + offset;
-    const oscillator = context.createOscillator();
-    const gain = context.createGain();
+export function usePomodoro() {
+  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  const [session, setSession] = useState(IDLE);
+  // Time is read from the clock rather than counted, so a throttled tab stays accurate
+  const [now, setNow] = useState(0);
 
-    oscillator.frequency.value = 880;
-    gain.gain.setValueAtTime(0.3, start);
-    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.3);
+  const { phase, round, endsAt } = session;
+  const msLeft = endsAt === null ? session.left : Math.max(0, endsAt - now);
+  const paused = endsAt === null && (phase === 'focus' || phase === 'break');
+  const longBreak = round % settings.rounds === 0;
 
-    oscillator.connect(gain).connect(context.destination);
-    oscillator.start(start);
-    oscillator.stop(start + 0.3);
-  });
-};
+  const run = useCallback((next: Phase, nextRound: number, ms: number) => {
+    const time = Date.now();
+    setNow(time);
+    setSession({ phase: next, round: nextRound, endsAt: time + ms, left: ms });
+  }, []);
 
-const notify = (finishedPhase: PomodoroPhase) => {
-  if (!('Notification' in window) || Notification.permission !== 'granted') {
-    return;
-  }
-  try {
-    new Notification(`${PHASE_LABELS[finishedPhase]} finished`, {
-      body:
-        finishedPhase === 'focus' ? 'Time for a break.' : 'Time to focus again.',
-    });
-  } catch {
-    // Some mobile browsers do not allow this constructor; the alarm still plays.
-  }
-};
-
-export const usePomodoro = () => {
-  const [state, setState] = useState<PomodoroState>(INITIAL_STATE);
-  const audioContext = useRef<AudioContext | null>(null);
-  const { phase, endsAt } = state;
+  const startBreak = useCallback(
+    () => run('break', round, (longBreak ? settings.longBreak : settings.shortBreak) * MINUTE),
+    [run, round, longBreak, settings]
+  );
 
   useEffect(() => {
     if (endsAt === null) return;
+    const tick = () => setNow(Date.now());
+    const id = window.setInterval(tick, 250);
+    // Hidden tabs can slow a repeating timer to once a minute; a single timeout stays on time
+    const last = window.setTimeout(tick, Math.max(0, endsAt - Date.now()) + 50);
+    return () => {
+      window.clearInterval(id);
+      window.clearTimeout(last);
+    };
+  }, [endsAt]);
 
-    const interval = setInterval(() => {
-      // Based on the clock, so throttled background tabs stay accurate.
-      const remaining = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
-
-      if (remaining > 0) {
-        setState((current) => ({ ...current, remaining }));
-        return;
-      }
-
-      clearInterval(interval);
-      if (audioContext.current) playAlarm(audioContext.current);
-      notify(phase);
-      setState((current) => nextPhase(current, true));
-    }, 250);
-
-    return () => clearInterval(interval);
-  }, [endsAt, phase]);
-
-  const start = useCallback(() => {
-    // Audio and notification permission both need a user click.
-    audioContext.current ??= new AudioContext();
-    void audioContext.current.resume();
-    if ('Notification' in window && Notification.permission === 'default') {
-      void Notification.requestPermission();
+  useEffect(() => {
+    if (endsAt === null || msLeft > 0) return;
+    if (phase === 'focus') {
+      chime();
+      startBreak();
+    } else if (phase === 'break') {
+      setSession({ phase: 'breakOver', round, endsAt: null, left: 0 });
     }
+  }, [msLeft, endsAt, phase, round, startBreak]);
 
-    setState((current) => ({
-      ...current,
-      endsAt: Date.now() + current.remaining * 1000,
-    }));
-  }, []);
+  useEffect(() => {
+    if (phase === 'breakOver') return startAlarm();
+  }, [phase]);
+
+  const start = useCallback(
+    (chosen: PomodoroSettings) => {
+      setSettings(chosen);
+      run('focus', 1, chosen.focus * MINUTE);
+    },
+    [run]
+  );
 
   const pause = useCallback(() => {
-    setState((current) => ({ ...current, endsAt: null }));
+    setSession((current) =>
+      current.endsAt === null
+        ? current
+        : { ...current, endsAt: null, left: Math.max(0, current.endsAt - Date.now()) }
+    );
   }, []);
 
-  const skip = useCallback(() => {
-    setState((current) => nextPhase(current, false));
-  }, []);
+  const resume = () => {
+    if (paused) run(phase, round, session.left);
+  };
 
-  const reset = useCallback(() => {
-    setState(INITIAL_STATE);
-  }, []);
+  /** Starts the next focus session, whether the break has finished or is being skipped */
+  const resumeWork = () => run('focus', round + 1, settings.focus * MINUTE);
+
+  const stop = () => setSession(IDLE);
 
   return {
-    phase: state.phase,
-    completed: state.completed,
-    remaining: state.remaining,
-    isRunning: state.endsAt !== null,
+    phase,
+    paused,
+    round,
+    rounds: settings.rounds,
+    longBreak,
+    secondsLeft: Math.ceil(msLeft / 1000),
     start,
     pause,
-    skip,
-    reset,
+    resume,
+    startBreak,
+    resumeWork,
+    stop,
   };
-};
+}
