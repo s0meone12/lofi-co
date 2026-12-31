@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from '@/redux/hooks';
-import { changeDayNight } from '@/redux/actions';
+import { changeDayNight, setScene } from '@/redux/actions';
 import DarkLightSwitch from '@/components/DarkLightSwitch/DarkLightSwitch';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -13,6 +13,7 @@ const Header: React.FC = () => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const daynight = useSelector((state: any) => state.modeState);
   const dispatch = useDispatch();
+  const scene = useSelector((state) => state.sceneState.scene);
 
   const { mode } = daynight;
 
@@ -28,12 +29,15 @@ const Header: React.FC = () => {
 
   const handleLogout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' });
-    localStorage.removeItem("rainState");
     window.location.reload(); // Refresh to reflect logout
   };
 
   const daynightHandler = () => {
     dispatch(changeDayNight(mode));
+  };
+
+  const sceneHandler = () => {
+    dispatch(setScene(scene === 'room' ? 'harbour' : 'room'));
   };
 
   useEffect(() => {
@@ -96,15 +100,24 @@ const Header: React.FC = () => {
 
         {/* Middle-right section */}
         <div className="absolute right-[35%] transform translate-x-1/4 flex space-x-5">
-          <div onClick={daynightHandler} className="cursor-pointer">
-            <DarkLightSwitch theme={mode} />
-          </div>
+          <DarkLightSwitch theme={mode} onToggle={daynightHandler} />
           <button onClick={toggleFullscreen} className="fullscreen-btn">
             {fullscreen ? (
               <i className="fa-solid fa-compress fa-lg text-white"></i>
             ) : (
               <i className="fa-solid fa-expand fa-lg text-white"></i>
             )}
+          </button>
+          <button
+            type="button"
+            onClick={sceneHandler}
+            aria-label="Switch scene"
+            aria-pressed={scene === 'harbour'}
+            title={scene === 'room' ? 'Switch to harbour attic' : 'Switch to original room'}
+            // Positioned outside the group so the day/night switch does not shift left
+            className="absolute left-full top-1/2 -translate-y-1/2 pl-5"
+          >
+            <i className="fa-solid fa-panorama fa-lg text-white"></i>
           </button>
         </div>
       </div>

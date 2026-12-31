@@ -16,14 +16,14 @@ const features = [
   {
     icon: <Moon className="w-8 h-8" />,
     title: "Ambient Soundscapes",
-    description: "Mix in rain, coffee shop ambiance, or nature sounds to create your perfect atmosphere.",
+    description: "Mix in rain, people talking, or nature sounds to create your perfect atmosphere.",
     color: "bg-blue-100 dark:bg-blue-900/20",
     textColor: "text-blue-600 dark:text-blue-400",
   },
   {
     icon: <Focus className="w-8 h-8" />,
     title: "Focus Timer",
-    description: "Built-in Pomodoro timer to help you maintain productivity and take regular breaks.",
+    description: "Built-in countdown timer to help you stay on task.",
     color: "bg-green-100 dark:bg-green-900/20",
     textColor: "text-green-600 dark:text-green-400",
   },
@@ -87,7 +87,7 @@ export default function AboutUs() {
               </span>
             </h1>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Discover how our lo-fi music player helps thousands of students and professionals stay focused and relaxed.
+              Discover how our lo-fi music player can help you stay focused and relaxed.
             </p>
           </motion.div>
         </div>

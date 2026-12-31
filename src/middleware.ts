@@ -7,7 +7,8 @@ const { auth } = NextAuth(authConfig)
 
 export default auth((req) => {
     const {nextUrl}  = req;
-    const isLoggedIn = !!req.auth;
+    // Check for the user: on a configuration error req.auth can be set without one
+    const isLoggedIn = !!req.auth?.user;
 
     const isApiAuthRoute = nextUrl.pathname.startsWith(apiAuthPrefix)
     const isPublicRoute = publicRoutes.includes(nextUrl.pathname)

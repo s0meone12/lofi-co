@@ -1,10 +1,10 @@
 import React from 'react';
 import { styled } from '@mui/material/styles';
 import Switch from '@mui/material/Switch';
-import FormControlLabel from '@mui/material/FormControlLabel';
 
 interface DarkLightSwitchProps {
   theme: 'day' | 'night';
+  onToggle: () => void;
 }
 
 const MaterialUISwitch = styled(Switch)(({ mode }: { mode: 'day' | 'night' }) => ({
@@ -54,11 +54,14 @@ const MaterialUISwitch = styled(Switch)(({ mode }: { mode: 'day' | 'night' }) =>
   },
 }));
 
-const DarkLightSwitch: React.FC<DarkLightSwitchProps> = ({ theme }) => {
+const DarkLightSwitch: React.FC<DarkLightSwitchProps> = ({ theme, onToggle }) => {
   return (
-    <FormControlLabel
-      control={<MaterialUISwitch sx={{ m: 1 }} mode={theme} />}
-      label=""
+    <MaterialUISwitch
+      sx={{ m: 1 }}
+      mode={theme}
+      checked={theme === 'night'}
+      onChange={onToggle}
+      inputProps={{ 'aria-label': 'Night mode' }}
     />
   );
 };

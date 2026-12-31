@@ -1,5 +1,7 @@
 export const publicRoutes = [
     "/",
+    "/home",
+    "/about",
 ]
 
 export const authRoutes = [
