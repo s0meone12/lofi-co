@@ -41,6 +41,18 @@ const SCENE_VIDEOS = {
     'day-clear': '/assets/video/Valley-Day-sunny.mp4',
     'day-rain': '/assets/video/Valley-Day-rainny.mp4',
   },
+  village: {
+    'night-clear': '/assets/video/Village-Night-clear.mp4',
+    'night-rain': '/assets/video/Village-Night-rainny.mp4',
+    'day-clear': '/assets/video/Village-Day-sunny.mp4',
+    'day-rain': '/assets/video/Village-Day-rainny.mp4',
+  },
+  journey: {
+    'night-clear': '/assets/video/Journey-Night-clear.mp4',
+    'night-rain': '/assets/video/Journey-Night-rainny.mp4',
+    'day-clear': '/assets/video/Journey-Day-sunny.mp4',
+    'day-rain': '/assets/video/Journey-Day-rainny.mp4',
+  },
 };
 
 const Home: React.FC = () => {

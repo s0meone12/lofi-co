@@ -11,6 +11,8 @@ const SCENE_NAMES: Record<Scene, string> = {
   room: 'original room',
   meadow: 'meadow house',
   valley: 'wizard valley',
+  village: 'hill village',
+  journey: 'journey road',
 };
 
 

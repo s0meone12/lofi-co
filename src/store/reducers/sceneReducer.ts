@@ -1,7 +1,7 @@
 import { SET_SCENE } from "../types/actionType";
 
 // In the order the scene button steps through them; the first one is the default
-export const SCENES = ['room', 'meadow', 'valley'] as const;
+export const SCENES = ['room', 'meadow', 'valley', 'village', 'journey'] as const;
 
 export type Scene = (typeof SCENES)[number];
 
