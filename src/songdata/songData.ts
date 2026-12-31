@@ -1,7 +1,7 @@
 export interface Track {
     id: number;
     name: string;
-    mood: 'chill' | 'jazzy' | 'sleep';
+    mood: 'chill' | 'jazzy' | 'sleep' | 'fantasy';
     src: string;
   }
   
@@ -74,3 +74,29 @@ export interface Track {
     },
   ];
   
+  export const fantasy: Track[] = [
+    {
+      id: 0,
+      name: 'Lantern on the Old Road',
+      mood: 'fantasy',
+      src: './assets/lofi/fantasy1.mp3',
+    },
+    {
+      id: 1,
+      name: 'Rain on the Elder Wood',
+      mood: 'fantasy',
+      src: './assets/lofi/fantasy2.mp3',
+    },
+    {
+      id: 2,
+      name: 'Riverside at Dawn',
+      mood: 'fantasy',
+      src: './assets/lofi/fantasy3.mp3',
+    },
+    {
+      id: 3,
+      name: 'The Tower at Dusk',
+      mood: 'fantasy',
+      src: './assets/lofi/fantasy4.mp3',
+    },
+  ];

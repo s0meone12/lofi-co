@@ -1,11 +1,11 @@
 'use client'
 import React, { useState } from 'react';
-import { chill, jazzy, sleep } from '../../songdata/songData';
+import { chill, jazzy, sleep, fantasy } from '../../songdata/songData';
 import { useSelector } from 'react-redux';
 import Player from '../Player/Player';
 
 type MoodState = {
-  moodMode: 'chill' | 'jazzy' | 'sleep';
+  moodMode: 'chill' | 'jazzy' | 'sleep' | 'fantasy';
 };
 
 type RootState = {
@@ -25,7 +25,7 @@ const Footer: React.FC = () => {
     setCurrentSongIndex(0);
   }
 
-  const songs = { chill, jazzy, sleep }[moodMode];
+  const songs = { chill, jazzy, sleep, fantasy }[moodMode];
   const songIndex = currentSongIndex < songs.length ? currentSongIndex : 0;
 
   return (

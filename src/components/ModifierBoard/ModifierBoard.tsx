@@ -129,18 +129,20 @@ const ModifierBoard: React.FC<ModifierBoardProps> = ({
           <div className="absolute right-full top-0 bg-black bg-opacity-80 text-white w-96 h-[450px] rounded-xl p-6 overflow-hidden">
             <h4 className="text-lg font-semibold">Mood</h4>
             <div className="flex mt-4">
-              {['sleep', 'jazzy', 'chill'].map((mood) => (
+              {['sleep', 'jazzy', 'chill', 'fantasy'].map((mood) => (
                 <div
                   key={mood}
                   id={mood}
                   onClick={handleMoodChange}
-                  className={`flex flex-col items-center justify-center w-full h-[85px] mx-3 p-3 rounded-lg cursor-pointer bg-[#14141d] text-[#4e5054]`}
+                  className={`flex flex-col items-center justify-center w-full h-[85px] mx-1 p-2 rounded-lg cursor-pointer bg-[#14141d] text-[#4e5054]`}
                 >
                   <i className={`fas ${
                     mood === 'sleep'
                       ? 'fa-moon'
                       : mood === 'jazzy'
                       ? 'fa-guitar'
+                      : mood === 'fantasy'
+                      ? 'fa-hat-wizard'
                       : 'fa-coffee'
                   } fa-2x ${
                     moodMode === mood ? 'text-[#f3a952]' : 'text-[#4e5054]'
